@@ -1,0 +1,540 @@
+<!doctype html><html><head>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AUTONOM демо</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: шапка с шестью кабинетами, полоса сквозного сценария, слева экран кабинета, справа живая лента AI-агентов. */
+:root{
+  --bg:#F3F1EC; --surface:#FFFFFF; --surface2:#ECE9E2; --line:#DAD5CA;
+  --fg:#14203A; --muted:#5C6578; --navy:#14203A; --onnavy:#F3F1EC;
+  --accent:#E2702A; --accent-soft:#FBE6D7; --ok:#1F8A5B; --ok-soft:#DDF1E7; --warn:#B7791F; --warn-soft:#FBEFD6; --bad:#C2412D; --bad-soft:#F8E0DA;
+  --ai:#3C5BD9; --ai-soft:#E3E8FB; --chain:#6B4FC8; --chain-soft:#ECE6FA;
+  --display:'Unbounded',Arial,sans-serif; --body:'Onest',Arial,sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1626; --surface:#162238; --surface2:#1D2B45; --line:#2C3C5A; --fg:#EEF0F4; --muted:#A3ADC0; --navy:#0A1120; --onnavy:#EEF0F4;
+  --accent:#F08A45; --accent-soft:#3A2A20; --ok:#4CC28A; --ok-soft:#173A2C; --warn:#E2B04F; --warn-soft:#3A3020; --bad:#EC7A66; --bad-soft:#3E2420;
+  --ai:#8EA4FF; --ai-soft:#1E2A52; --chain:#B6A2FF; --chain-soft:#2A2350; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1626; --surface:#162238; --surface2:#1D2B45; --line:#2C3C5A; --fg:#EEF0F4; --muted:#A3ADC0; --navy:#0A1120; --onnavy:#EEF0F4;
+  --accent:#F08A45; --accent-soft:#3A2A20; --ok:#4CC28A; --ok-soft:#173A2C; --warn:#E2B04F; --warn-soft:#3A3020; --bad:#EC7A66; --bad-soft:#3E2420;
+  --ai:#8EA4FF; --ai-soft:#1E2A52; --chain:#B6A2FF; --chain-soft:#2A2350; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--navy);color:var(--onnavy)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-block:14px}
+.logo{font-family:var(--display);font-weight:700;letter-spacing:.06em;font-size:20px;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;border-radius:50%;border:3px solid var(--accent);display:inline-block}
+.tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.roles{margin-left:auto;display:flex;gap:4px;background:rgba(255,255,255,.08);padding:4px;border-radius:22px;flex-wrap:wrap}
+.roles button{border:0;background:transparent;color:var(--onnavy);padding:8px 14px;border-radius:999px;font-weight:600;font-size:14px;display:flex;gap:6px;align-items:center}
+.roles button small{opacity:.6;font-weight:500;font-size:11px}
+.roles button[aria-selected="true"]{background:var(--accent);color:#14203A}
+.roles button[aria-selected="true"] small{opacity:.8}
+.roles .badge{min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.flow{background:var(--surface2);border-bottom:1px solid var(--line)}
+.flow .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-block:10px;font-size:13px;color:var(--muted)}
+.step{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.step b{color:var(--fg)}
+.step.done{background:var(--ok-soft);border-color:transparent;color:var(--ok)} .step.done b{color:var(--ok)}
+.step.now{border-color:var(--accent);color:var(--fg);box-shadow:0 0 0 2px var(--accent-soft)}
+.step.h:after{content:"человек";font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-left:2px}
+.flow .hint{margin-left:auto;color:var(--fg);font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;padding-block:22px 40px;align-items:start}
+h1,h2,h3{margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:21px}
+h3{font-size:16px;font-weight:700}
+.muted{color:var(--muted)} .small{font-size:13px}
+.grid{display:grid;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)} .p-warn{background:var(--warn-soft);color:var(--warn)} .p-bad{background:var(--bad-soft);color:var(--bad)} .p-acc{background:var(--accent-soft);color:var(--accent)} .p-n{background:var(--surface2);color:var(--muted)} .p-ai{background:var(--ai-soft);color:var(--ai)} .p-ch{background:var(--chain-soft);color:var(--chain)}
+.btn{border:0;background:var(--accent);color:#14203A;font-weight:700;padding:11px 16px;border-radius:10px}
+.btn.ghost{background:var(--surface2);color:var(--fg)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn.ok{background:var(--ok);color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.view[hidden]{display:none!important}
+.lead{display:grid;gap:6px;margin-bottom:16px}
+.lead p{margin:0;max-width:70ch}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.best td{background:var(--ok-soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi{display:grid;gap:4px;align-content:start}
+.kpi .v{font-family:var(--display);font-size:22px;font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.bar{height:10px;border-radius:9px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .6s ease}
+.bar.t i{background:var(--ok)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:11px 12px;border-radius:12px;background:var(--surface2);text-align:left;border:1px solid transparent}
+.item.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px var(--accent-soft)}
+.item.new{animation:pop .6s ease}
+@keyframes pop{from{transform:scale(.98);background:var(--accent-soft)}to{transform:none}}
+.chart svg{width:100%;height:auto;display:block}
+.item .btn.ghost{background:var(--surface);border:1px solid var(--line)}
+.item>.row,.item>.btn,.item>.pill{justify-self:start}
+.item>b:nth-child(2),.item>.pill:nth-child(2),.item>.btn:nth-child(2){justify-self:end}
+.note{font-size:12.5px;color:var(--muted);padding:10px 12px;border-radius:10px;background:var(--surface2)}
+
+/* Водитель */
+.driver{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:24px;align-items:start}
+.phone{background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:16px;box-shadow:0 18px 40px rgba(20,32,58,.12);max-width:370px;width:100%}
+.phone .notch{width:90px;height:6px;border-radius:9px;background:var(--surface2);margin:0 auto 14px}
+.car{background:var(--navy);color:var(--onnavy);border-radius:18px;padding:16px;display:grid;gap:6px}
+.car .plate{font-family:var(--display);font-size:13px;letter-spacing:.12em;background:#fff;color:#14203A;border-radius:6px;padding:3px 8px;justify-self:start}
+.alert{margin-top:12px;border-radius:14px;padding:12px 14px;background:var(--bad-soft);color:var(--bad);display:grid;gap:3px}
+.alert.ok{background:var(--ok-soft);color:var(--ok)}
+.alert.ai{background:var(--ai-soft);color:var(--ai)}
+.svc{display:grid;gap:8px;margin-top:10px}
+.svc button.s{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:11px}
+.svc button.s[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.timeline{display:grid;margin-top:14px}
+.tl{display:grid;grid-template-columns:18px 1fr;gap:10px;padding-bottom:12px;position:relative}
+.tl:before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:var(--line)}
+.tl:last-child:before{display:none}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.tl.on .dot{background:var(--ok);border-color:var(--ok)}
+.tl.now .dot{background:var(--accent);border-color:var(--accent)}
+.passport .rec{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.passport .rec:last-child{border:0}
+.passport .rec.new{animation:pop .8s ease}
+.sigs{display:flex;gap:4px;flex-wrap:wrap}
+
+/* Агенты */
+aside.agents{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:grid;gap:12px;max-height:calc(100vh - 24px);min-width:0}
+.agents .head{background:var(--navy);color:var(--onnavy);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
+.agents .head .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.agents .head .stats div{display:grid}
+.agents .head .stats b{font-family:var(--display);font-size:18px}
+.agents .head .stats span{font-size:11px;opacity:.7}
+.feed{display:grid;gap:8px;overflow:auto;max-height:calc(100vh - 220px);padding-right:2px}
+.ev{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:10px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px}
+.ev.new{animation:pop .6s ease}
+.ev .av{width:30px;height:30px;border-radius:50%;background:var(--ai);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.ev.human .av{background:var(--accent);color:#14203A}
+.ev.chain .av{background:var(--chain)}
+.ev.exc .av{background:var(--bad)}
+.ev .who{display:flex;justify-content:space-between;gap:8px}
+.ev .who b{font-size:13px}
+.ev .who span{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.ev .api{font-size:11.5px;color:var(--muted);margin-top:2px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--navy);color:var(--onnavy);padding:12px 18px;border-radius:12px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100% - 32px);z-index:20}
+footer .wrap{padding-block:0 32px;font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:999px;font-weight:600;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--onnavy);border-color:var(--navy)}
+.gate{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gate:last-child{border:0}
+.chk{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.chk.y{background:var(--ok-soft);color:var(--ok)} .chk.n{background:var(--warn-soft);color:var(--warn)}
+.block{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;padding:9px 11px;border-radius:10px;background:var(--chain-soft);font-size:13px;align-items:center}
+.block code{font-size:11.5px;color:var(--chain)}
+.block.new{animation:pop .8s ease}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}aside.agents{position:static;max-height:none}.feed{max-height:420px}}
+@media (max-width:900px){.driver,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.roles{margin-left:0}.flow .hint{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="logo"><i></i>AUTONOM</div>
+  <span class="tag">Прототип · тестовые данные</span>
+  <nav class="roles" role="tablist" aria-label="Кабинет" id="roles"></nav>
+</div></header>
+
+<div class="flow"><div class="wrap" id="flow"></div></div>
+
+<main><div class="wrap layout">
+<div id="views">
+
+<!-- 1 STO -->
+<section class="view" id="v-sto" hidden>
+  <div class="lead">
+    <div class="row between"><h2>Мотор Плюс · Сервис работает сам</h2><span class="pill p-acc" id="sto-level">Уровень «Партнёр»</span></div>
+    <p class="muted">Заявки, запись, закупка и документы ведут агенты. Мастеру остаётся ремонт и решения, которые агент не вправе принять сам.</p>
+  </div>
+  <div class="kpis" id="sto-kpis"></div>
+  <div class="two">
+    <div class="card"><div class="row between"><h3>Входящие заявки</h3><span class="small muted">SUP · Авито · РАМК · парки · страховые</span></div><div class="list" id="sto-inbox" style="margin-top:12px"></div></div>
+    <div class="card" id="sto-panel"></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Нужно ваше решение</h3><div class="list" id="sto-exc" style="margin-top:12px"></div></div>
+    <div class="card"><div class="row between"><h3>Закупки через сеть, октябрь</h3><b id="lvl-sum"></b></div>
+      <div class="bar" style="margin-top:10px"><i id="lvl-bar" style="width:0"></i></div>
+      <p class="small muted" id="lvl-note" style="margin:8px 0"></p>
+      <div class="tblwrap"><table><thead><tr><th>Уровень</th><th class="num">Закупка в месяц</th></tr></thead><tbody>
+        <tr><td>Старт</td><td class="num">от 50 000 ₽</td></tr><tr><td><b>Партнёр</b></td><td class="num"><b>от 200 000 ₽</b></td></tr><tr><td>Про</td><td class="num">от 500 000 ₽</td></tr><tr><td>Топ</td><td class="num">от 1 000 000 ₽</td></tr>
+      </tbody></table></div></div>
+  </div>
+</section>
+
+<!-- 2 BIG4 -->
+<section class="view" id="v-big4" hidden>
+  <div class="lead">
+    <div class="row between"><h2>Кабинет дистрибьютора</h2><div class="seg" id="dsel" aria-label="Дистрибьютор"></div></div>
+    <p class="muted">Каждый дистрибьютор видит только свои продажи и обезличенную сводку по сети. Цены и обороты других скрыты. Счёт на комиссию 5% готовит агент.</p>
+  </div>
+  <div class="kpis" id="d-kpis"></div>
+  <div class="two">
+    <div class="card chart"><div class="row between"><h3>Закупки сети у вас, млн ₽</h3><span class="small muted">штриховка - прогноз ML</span></div><div id="d-chart" style="margin-top:10px"></div></div>
+    <div class="card" style="background:var(--navy);color:var(--onnavy);border-color:transparent;display:grid;gap:10px" id="d-invoice"></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Заказы сервисов в реальном времени</h3><div class="list" id="d-feed" style="margin-top:12px;max-height:330px;overflow:auto"></div></div>
+    <div class="card"><h3>AI-прогноз на ноябрь</h3><div class="tblwrap" style="margin-top:6px"><table><thead><tr><th>Группа</th><th class="num">Спрос</th></tr></thead><tbody id="d-fc"></tbody></table></div>
+      <h3 style="margin-top:14px">Потерянные продажи</h3><div class="tblwrap" style="margin-top:6px"><table><tbody id="d-lost"></tbody></table></div></div>
+  </div>
+</section>
+
+<!-- 3 TOWER -->
+<section class="view" id="v-tower" hidden>
+  <div class="lead">
+    <div class="row between"><h2>Control Tower · пульс сети</h2><span class="pill p-warn" id="gate-pill"></span></div>
+    <p class="muted">Кабинет владельца платформы: сеть, деньги и AI-агенты на одном экране. Оборот запчастей и выручка AUTONOM показаны раздельно.</p>
+  </div>
+  <div class="kpis" id="t-kpis"></div>
+  <div class="two">
+    <div class="card"><div class="row between"><h3>Очередь исключений</h3><span class="small muted">агент не вправе решить сам</span></div><div class="list" id="t-exc" style="margin-top:12px"></div></div>
+    <div class="card"><h3>AI-агенты за сутки</h3><div class="tblwrap" style="margin-top:6px"><table><thead><tr><th>Агент</th><th class="num">Задач</th><th class="num">Без человека</th></tr></thead><tbody id="t-agents"></tbody></table></div></div>
+  </div>
+  <div class="two">
+    <div class="card"><div class="row between"><h3>Блокчейн-реестр</h3><span class="pill p-ch" id="t-chain-n"></span></div><div class="list" id="t-chain" style="margin-top:12px"></div><p class="small muted" style="margin:10px 0 0">В блоке только хэши и ID участников. Персональные данные хранятся отдельно, по 152-ФЗ.</p></div>
+    <div class="card"><h3>Фаза MVP: условия перехода</h3><div id="t-gates" style="margin-top:6px"></div>
+</div>
+  </div>
+</section>
+
+<!-- 4 DRIVER -->
+<section class="view" id="v-driver">
+  <div class="lead">
+    <h2>Машина сама зовёт в сервис</h2>
+    <p class="muted">Адаптер SUP увидел ошибку раньше водителя. Агенты объяснили, посчитали цену и нашли свободный пост. От водителя - одно касание.</p>
+  </div>
+  <div class="driver">
+    <div class="phone" aria-label="Экран приложения водителя">
+      <div class="notch"></div>
+      <div class="car"><span class="plate">А 214 КМ 777</span><h3>Kia Rio, 2019</h3><span class="small" style="opacity:.75">Пробег 84 210 км · адаптер подключён</span></div>
+      <div id="dr-body"></div>
+    </div>
+    <div class="grid">
+      <div class="card passport"><div class="row between"><h3>Цифровой паспорт</h3><span class="pill p-ch" id="pp-n"></span></div><div id="pp" style="margin-top:6px"></div></div>
+      <div class="card"><h3>Согласия водителя</h3><div class="list" id="consents" style="margin-top:10px"></div><p class="small muted" style="margin:10px 0 0">Агент «Согласия» отдаёт данные только тем, кому водитель открыл доступ. Отзыв в одно касание.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 FLEET -->
+<section class="view" id="v-fleet" hidden>
+  <div class="lead">
+    <div class="row between"><h2>Такси Плюс · 1 240 машин</h2><span class="pill p-ok">простой -31% за квартал</span></div>
+    <p class="muted">Fleet-агент сам составляет план ТО и записывает машины в ночные окна сервисов сети. Человек согласует только то, что выше лимита.</p>
+  </div>
+  <div class="kpis" id="f-kpis"></div>
+  <div class="two">
+    <div class="card"><div class="row between"><h3>План ТО на неделю</h3><span class="pill p-ai">составил Fleet-агент</span></div><div class="tblwrap" style="margin-top:6px"><table><thead><tr><th>День</th><th class="num">Машин</th><th>Сервисы сети</th><th>Статус</th></tr></thead><tbody id="f-plan"></tbody></table></div>
+      <h3 style="margin-top:14px">Предиктивные предупреждения</h3><div class="list" id="f-pred" style="margin-top:8px"></div></div>
+    <div class="card"><div class="row between"><h3>Сметы</h3><span class="small muted">лимит без согласования 50 000 ₽</span></div><div class="list" id="f-est" style="margin-top:12px"></div></div>
+  </div>
+</section>
+
+<!-- 6 PARTNERS -->
+<section class="view" id="v-partners" hidden>
+  <div class="lead">
+    <div class="row between"><h2>Кабинет партнёра</h2><div class="seg" id="psel"></div></div>
+    <p class="muted" id="p-lead"></p>
+  </div>
+  <div class="kpis" id="p-kpis"></div>
+  <div class="two">
+    <div class="card"><h3 id="p-list-h"></h3><div class="list" id="p-list" style="margin-top:12px"></div></div>
+    <div class="card" id="p-side"></div>
+  </div>
+</section>
+
+</div>
+
+<aside class="agents" aria-label="Лента AI-агентов">
+  <div class="head">
+    <div class="row between"><b>AI-агенты сети</b><span class="small" style="opacity:.7">событие → решение → API → журнал</span></div>
+    <div class="stats"><div><b id="a-tasks">0</b><span>задач сегодня</span></div><div><b id="a-auto">0%</b><span>без человека</span></div><div><b id="a-hum">0</b><span>решений людей</span></div></div>
+    <div class="row"><button class="btn sm" id="auto">Пройти сценарий автоматически</button><button class="btn sm ghost" id="reset" style="background:rgba(255,255,255,.12);color:var(--onnavy)">Сначала</button></div>
+  </div>
+  <div class="feed" id="feed"></div>
+</aside>
+</div></main>
+
+<footer><div class="wrap">Прототип AUTONOM для обсуждения. Сервисы, водители, цены и обороты тестовые, названия дистрибьюторов скрыты. Комиссия платформы 5% от закупок сервисов сети, платит дистрибьютор.</div></footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const rub=n=>fmt(n)+' ₽';
+const mln=n=>(n/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1,minimumFractionDigits:1})+' млн ₽';
+const $=id=>document.getElementById(id);
+const COMM=0.05, LIMIT_STO=15000;
+const TABS=[['sto','Сервис','STO'],['big4','Дистрибьютор','BIG4'],['tower','Control Tower','владелец'],['driver','Водитель','Driver'],['fleet','Автопарк','Fleet'],['partners','Партнёры','банк, страховая']];
+const DIST=[{id:'A',name:'Дистрибьютор А',eta:'сегодня 17:10'},{id:'B',name:'Дистрибьютор Б',eta:'сегодня 17:30'},{id:'C',name:'Дистрибьютор В',eta:'завтра 10:00'},{id:'D',name:'Дистрибьютор Г',eta:'сегодня 18:40'}];
+const OFFERS={A:{p:3090,s:'есть 12 шт'},B:{p:2980,s:'есть 31 шт'},C:{p:3150,s:'есть 4 шт'},D:{p:3040,s:'есть 7 шт'}};
+const SERVICES=[{id:'s1',name:'Мотор Плюс',addr:'Профсоюзная, 92',km:1.2,rating:4.9,slot:'сегодня 18:00',work:3420},{id:'s2',name:'АвтоПрофи',addr:'Новаторов, 18',km:2.8,rating:4.7,slot:'сегодня 19:30',work:3300},{id:'s3',name:'АвтоДок Коньково',addr:'Профсоюзная, 128',km:3.9,rating:4.6,slot:'завтра 09:00',work:3200}];
+const PART=2980;
+const AG={dia:['Д','Диагност SUP'],sm:['С','Сметчик'],tim:['Т','Тимур · диспетчер'],ig:['И','Игорь · закупщик'],log:['Л','Логист'],fed:['Ф','Фёдор · финансы'],buh:['Б','Бухгалтер 1С'],led:['Р','Реестр'],son:['С','Соня · качество'],eva:['Е','Ева · маркетинг'],nina:['Н','Нина · аналитика'],lev:['Л','Лев · партнёрства'],fleet:['F','Fleet-агент'],ins:['У','Урегулирование'],cred:['К','Кредитный агент'],fraud:['А','Антифрод'],cons:['С','Согласия'],sys:['!','Исключение']};
+
+let S;
+function init(){
+  S={tab:'driver',chosen:'s1',stage:0,pay:null,dist:'B',partner:'ins',selReq:'r0',auto:false,
+    tasks:1864,human:61,feed:[],
+    monthly:{A:4462500,B:3570000,C:2805000,D:1912500},active:{A:41,B:37,C:33,D:26},
+    levelSum:194600,
+    dfeed:{A:[],B:[],C:[],D:[]},
+    ledger:[{h:'9f3a…c21e',t:'ТО-75 · Hyundai Solaris',sig:3,time:'16:52'},{h:'41bd…07aa',t:'Колодки · Lada Vesta',sig:3,time:'16:40'},{h:'c7e0…9b13',t:'КАСКО ремонт · VW Polo',sig:4,time:'16:31'}],
+    ledgerN:2140337,
+    stoExc:[{id:'e1',t:'Клиент Skoda Octavia просит скидку 10% на работы',d:'Лимит агента - 5%. Решает собственник.',st:null}],
+    towerExc:[{id:'x1',t:'Сервис 1184: три жалобы за неделю',d:'Соня предлагает понизить уровень до «Старт»',a:'Понизить',b:'Оставить',st:null},
+      {id:'x2',t:'Антифрод: дубль заказ-наряда',d:'СТО 2207, один VIN, одна работа дважды за 3 дня',a:'Заблокировать',b:'Это ошибка',st:null},
+      {id:'x3',t:'Банк-партнёр меняет ставку рассрочки',d:'С 0% на 3 мес. до 2,9% · Лев подготовил сравнение',a:'Согласовать',b:'Отклонить',st:null}],
+    fleetEst:[{id:'f1',car:'№ 211 · Kia Rio',job:'Подвеска, сайлентблоки',sum:18400,st:'auto'},{id:'f2',car:'№ 077 · Skoda Rapid',job:'Двигатель, ремонт ГБЦ',sum:96000,st:null},{id:'f3',car:'№ 530 · Hyundai Solaris',job:'ДТП, крыло и фара',sum:41200,st:'ins'}],
+    claims:[{id:'c1',car:'Lada Vesta · бампер, фара',sum:34200,st:'auto',n:'фото-оценка ML, смета согласована'},{id:'c2',car:'Toyota Camry · КАСКО',sum:212000,st:null,n:'выше порога 150 000 ₽, нужен эксперт'},{id:'c3',car:'Hyundai Creta · крыло',sum:27800,st:'fraud',n:'в реестре то же повреждение 4 месяца назад'},{id:'c4',car:'Hyundai Solaris · парк Такси Плюс',sum:41200,st:'auto',n:'направление из Fleet, ремонт в «Мотор Плюс»'}],
+    loans:[{id:'l1',w:'Рассрочка · VW Polo · СТО «Юго-Запад»',sum:18900,st:'ok'},{id:'l2',w:'Кредит на оборотку · АвтоДок Коньково',sum:600000,st:'ok',n:'скоринг по закупкам и загрузке'},{id:'l3',w:'Рассрочка · Lada Granta · Гараж 24',sum:11200,st:'ok'}],
+    consents:{ins:true,bank:true,buyer:false}
+  };
+  const names=['Мотор Плюс','АвтоПрофи','АвтоДок Коньково','Гараж 24','Сервис на Обручева','Профи Авто','Колёса и Ко','Техцентр Ясенево'];
+  const items=['Фильтр масляный ×4','Колодки задние','Масло 5W-30, 20 л','Амортизаторы ×2','Свечи зажигания ×4','Комплект ГРМ','Аккумулятор 60 Ач','Рычаг подвески'];
+  let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  DIST.forEach(d=>{for(let i=0;i<8;i++)S.dfeed[d.id].push({svc:names[Math.floor(rnd()*names.length)],item:items[Math.floor(rnd()*items.length)],sum:Math.round((2500+rnd()*38000)/10)*10,time:(16-Math.floor(i/2))+':'+String(10+Math.floor(rnd()*49)).padStart(2,'0')})});
+  log('dia','Код P0301 с адаптера: пропуски зажигания в 1-м цилиндре. Вероятная причина - катушка, уверенность модели 87%.','SUP API · событие OBD');
+  log('sm','Цена заранее: катушка 2 980 ₽ + работа 3 420 ₽ = 6 400 ₽.','каталог ZAPO · цены дистрибьюторов');
+  log('tim','Нашёл 3 сервиса рядом со свободными окнами сегодня. Пуш водителю отправлен.','календари постов');
+}
+function now(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function log(a,text,api,kind){S.feed.unshift({a,text,api,kind:kind||'ai',time:now(),fresh:true});if(kind==='human')S.human++;else S.tasks++}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2800)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- сценарий ---------- */
+const STEPS=[['Ошибка с адаптера',0,false],['Водитель записался',1,true],['Агенты заказали деталь',2,false],['Мастер выполнил ремонт',3,true],['Водитель оплатил',4,true],['1С, реестр, комиссия',5,false]];
+function renderFlow(){
+  const hints=['Водитель: выберите сервис и запишитесь','Агенты работают...','Сервис: отметьте ремонт выполненным','Водитель: оплатите ремонт','Агенты закрывают документы...','Готово: посмотрите паспорт, Control Tower и счёт дистрибьютора'];
+  const st=S.stage;
+  $('flow').innerHTML='<span>Сквозной сценарий:</span>'+STEPS.map((x,i)=>`<span class="step ${i<=st?'done':''} ${i===st+1?'now':''} ${x[2]?'h':''}"><b>${i+1}</b> ${x[0]}</span>`).join('')+`<span class="hint">${hints[Math.min(st,5)]}</span>`;
+}
+async function book(){
+  if(S.stage!==0)return;
+  const svc=SERVICES.find(s=>s.id===S.chosen);
+  S.stage=1;S.selReq='r0';log('tim',`Водитель выбрал «${svc.name}», ${svc.slot}.`,'приложение Driver','human');
+  toast('Запись создана. Дальше работают агенты');renderAll();
+  await wait(900);log('tim',`Заявка в «${svc.name}»: пост 2, мастер Алексей, 18:00-19:10.`,'календарь постов · API сервиса');renderAll();
+  await wait(900);log('ig','Сравнил 4 предложения по цене, сроку и наличию. Лучшее - Дистрибьютор Б, 2 980 ₽, доставка 17:30.','API 4 дистрибьюторов');renderAll();
+  await wait(900);
+  S.ordered={id:'B',sum:PART};S.monthly.B+=PART;S.levelSum+=PART;
+  S.dfeed.B.unshift({svc:'Мотор Плюс',item:'Катушка зажигания Kia Rio',sum:PART,time:now(),fresh:true});
+  log('ig','Заказ размещён автоматически: сумма в пределах политики сервиса (до 15 000 ₽).','API Дистрибьютор Б · заказ #48211');
+  await wait(700);log('log','Деталь в пути, на посту в 17:30. Если опоздает, перенесу запись и предупрежу водителя.','трекинг доставки');
+  S.stage=2;renderAll();toast('Деталь заказана без участия человека');
+}
+async function repairDone(){
+  if(S.stage!==2)return;
+  S.stage=3;log('son','Мастер отметил ремонт и приложил 2 фото. Работы совпадают с нарядом.','планшет на посту','human');renderAll();
+  await wait(700);log('fed','Счёт 6 400 ₽ отправлен водителю: QR, СБП или рассрочка банка-партнёра.','банк-партнёр API');renderAll();
+  toast('Ремонт закрыт. Водитель получил счёт');
+}
+async function pay(kind){
+  if(S.stage!==3)return;
+  S.pay=kind;S.stage=4;
+  log('fed',kind==='credit'?'Водитель выбрал рассрочку на 3 месяца.':'Водитель оплатил по СБП.','приложение Driver','human');renderAll();
+  if(kind==='credit'){await wait(800);S.loans.unshift({id:'l0',w:'Рассрочка · Kia Rio · Мотор Плюс',sum:6400,st:'ok',fresh:true,n:'одобрено за 40 секунд'});log('cred','Заявка на рассрочку 6 400 ₽ одобрена банком. Решение принял банк.','API банка-партнёра');renderAll()}
+  await wait(800);log('fed','Фискальный чек получен из ОФД, ссылка сверена с нарядом.','ОФД');renderAll();
+  await wait(800);log('buh','Наряд, чек и поступление выгружены в 1С сервиса.','СТОХАБ · 1С HTTP-сервис');renderAll();
+  await wait(900);
+  S.ledger.unshift({h:'e2c8…4f90',t:'Катушка зажигания · Kia Rio',sig:4,time:now(),fresh:true});S.ledgerN++;
+  log('led','Запись в реестр: VIN · пробег 84 210 · ID сервиса · SKU катушки · ID дистрибьютора · хэш чека. Подписи: сервис, дистрибьютор, ОФД, владелец.','AUTONOM Ledger · смарт-контракт проверил 5 условий','chain');renderAll();
+  await wait(800);log('nina','Комиссия 149 ₽ (5% от 2 980 ₽) добавлена в счёт Дистрибьютора Б за октябрь.','биллинг AUTONOM');renderAll();
+  await wait(700);log('son','Водителю отправлен запрос отзыва.','push');
+  log('eva','Напоминание о ТО через 10 000 км поставлено в план.','CRM сервиса');
+  S.stage=5;renderAll();toast('Сценарий пройден: человек сделал 3 действия, агенты - остальное');
+}
+async function autoRun(){
+  if(S.auto)return;S.auto=true;$('auto').disabled=true;
+  if(S.stage===0){setTab('driver');await wait(800);await book()}
+  if(S.stage===2){await wait(900);setTab('sto');await wait(1200);await repairDone()}
+  if(S.stage===3){await wait(900);setTab('driver');await wait(1200);await pay('credit')}
+  await wait(900);setTab('driver');
+  S.auto=false;$('auto').disabled=false;
+}
+
+/* ---------- вкладки ---------- */
+function renderTabs(){
+  const exc=S.towerExc.filter(x=>!x.st).length+S.fleetEst.filter(x=>!x.st).length;
+  $('roles').innerHTML=TABS.map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-t="${t[0]}">${t[1]} <small>${t[2]}</small>${t[0]==='tower'&&exc?`<span class="badge">${exc}</span>`:''}</button>`).join('');
+  $('roles').querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+}
+function setTab(t){S.tab=t;TABS.forEach(x=>$('v-'+x[0]).hidden=x[0]!==t);try{history.replaceState(null,'','#'+t)}catch(e){}renderAll();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- водитель ---------- */
+function renderDriver(){
+  const svc=SERVICES.find(s=>s.id===S.chosen);const b=$('dr-body');
+  if(S.stage===0){
+    b.innerHTML=`<div class="alert"><b>Нужен ремонт в ближайшие дни</b><span class="small">Пропуски зажигания в 1-м цилиндре. Скорее всего катушка. Ездить можно, но расход вырастет.</span></div>
+    <div class="alert ai"><b>Цена заранее: ${rub(PART+svc.work)}</b><span class="small">Катушка ${rub(PART)} + работа ${rub(svc.work)}</span></div>
+    <div class="row between" style="margin-top:12px"><h3>Свободно сегодня</h3><span class="small muted">Москва, ЮЗАО</span></div>
+    <div class="svc">${SERVICES.map(s=>`<button class="s" aria-pressed="${s.id===S.chosen}" data-s="${s.id}"><b>${s.name}</b><b>${rub(PART+s.work)}</b><span class="small muted">${s.km} км · ★ ${s.rating}</span><span class="small muted">${s.slot}</span></button>`).join('')}</div>
+    <button class="btn" id="book" style="width:100%;margin-top:12px">Записаться в «${svc.name}» на ${svc.slot}</button>`;
+    b.querySelectorAll('.s').forEach(x=>x.onclick=()=>{S.chosen=x.dataset.s;renderDriver()});
+    $('book').onclick=book;
+  }else{
+    const steps=['Записан на '+svc.slot,'Деталь заказана, на посту в 17:30','Ремонт','Оплата','Запись в цифровой паспорт'];
+    const cur={1:1,2:2,3:3,4:4,5:5}[S.stage];
+    let extra='';
+    if(S.stage===3) extra=`<div class="alert ai"><b>Ремонт готов · ${rub(PART+svc.work)}</b><span class="small">Заменена катушка зажигания, фото в наряде</span></div><div class="row" style="margin-top:10px"><button class="btn" id="paynow" style="flex:1">Оплатить по СБП</button><button class="btn ghost" id="paycr" style="flex:1">Рассрочка 3 мес.</button></div>`;
+    if(S.stage===5) extra=`<div class="alert ok"><b>Ремонт записан в паспорт</b><span class="small">Подписи сервиса, дистрибьютора, ОФД и ваша. Следующее ТО через 10 000 км.</span></div>`;
+    b.innerHTML=`<div class="alert ok"><b>«${svc.name}», ${svc.slot}</b><span class="small">${svc.addr} · ${rub(PART+svc.work)}</span></div>
+    <div class="timeline">${steps.map((x,i)=>`<div class="tl ${i<cur?'on':''} ${i===cur?'now':''}"><span class="dot"></span><span>${x}</span></div>`).join('')}</div>${extra}`;
+    if($('paynow')){$('paynow').onclick=()=>pay('sbp');$('paycr').onclick=()=>pay('credit')}
+  }
+  const recs=[{d:'02.06.2026',t:'ТО-75',s:'АвтоПрофи · Дистрибьютор В'},{d:'11.01.2026',t:'Колодки передние',s:'Мотор Плюс · Дистрибьютор А'},{d:'17.09.2025',t:'Развал-схождение',s:'Мотор Плюс'}];
+  if(S.stage===5) recs.unshift({d:'сегодня',t:'Катушка зажигания, оригинал',s:'Мотор Плюс · Дистрибьютор Б',fresh:true});
+  $('pp-n').textContent=recs.length+' записей в реестре';
+  $('pp').innerHTML=recs.map(r=>`<div class="rec ${r.fresh?'new':''}"><b>${r.d} · ${r.t}</b><span class="pill p-ch">${r.fresh?'4 подписи':'подписано'}</span><span class="small muted">${r.s}</span><span></span></div>`).join('');
+  const C=[['ins','Страховая','скидка 7% на КАСКО за историю обслуживания'],['bank','Банк-партнёр','рассрочка на ремонт'],['buyer','Покупатель машины','ссылка на паспорт при продаже']];
+  $('consents').innerHTML=C.map(c=>`<div class="item"><b>${c[1]}</b><button class="btn sm ${S.consents[c[0]]?'ok':'ghost'}" data-c="${c[0]}">${S.consents[c[0]]?'Доступ открыт':'Открыть доступ'}</button><span class="small muted">${c[2]}</span><span></span></div>`).join('');
+  $('consents').querySelectorAll('button').forEach(x=>x.onclick=()=>{const k=x.dataset.c;S.consents[k]=!S.consents[k];log('cons',`${S.consents[k]?'Открыт':'Отозван'} доступ: ${C.find(c=>c[0]===k)[1].toLowerCase()}.`,'реестр согласий',S.consents[k]?'human':'human');renderAll()});
+}
+
+/* ---------- сервис ---------- */
+function renderSto(){
+  const svc=SERVICES[0];
+  $('sto-kpis').innerHTML=[['Записи сегодня',S.stage>=1?'19':'18','<span class="pill p-ai">+6 от агентов</span>'],['Загрузка постов','86%','<div class="bar t"><i style="width:86%"></i></div>'],['Выручка за день',rub(142300+(S.stage>=4?6400:0)),'<span class="small muted">по кассе и 1С</span>'],['Задач закрыли агенты',String(46+(S.stage>=1?4:0)+(S.stage>=5?4:0)),'<span class="small muted">звонки, закупки, документы</span>']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+  const inbox=[];
+  if(S.stage>=1) inbox.push({id:'r0',src:'Адаптер SUP',cls:'p-ok',car:'Kia Rio · А 214 КМ 777',job:'P0301, катушка зажигания · 18:00',st:S.stage>=3?'ремонт выполнен':(S.ordered?'деталь заказана агентом':'записан агентом')});
+  inbox.push({id:'r1',src:'Авито',cls:'p-warn',car:'Skoda Octavia',job:'ТО-60 · 11:30',st:'записан агентом'},{id:'r2',src:'РАМК',cls:'p-bad',car:'Hyundai Solaris',job:'Не заводится, эвакуатор в пути',st:'едет, 25 мин'},{id:'r3',src:'Fleet',cls:'p-ai',car:'Renault Logan · Такси Плюс',job:'Плановое ТО по договору парка',st:'ночное окно 02:00'},{id:'r4',src:'Страховая',cls:'p-ch',car:'Lada Vesta',job:'ОСАГО, бампер и фара',st:'смета согласована'});
+  if(!inbox.find(r=>r.id===S.selReq)) S.selReq=inbox[0].id;
+  $('sto-inbox').innerHTML=inbox.map(r=>`<button class="item ${S.selReq===r.id?'sel':''}" data-r="${r.id}"><span><span class="pill ${r.cls}">${r.src}</span> <b>${r.car}</b></span><span class="small muted">${r.st}</span><span class="small muted">${r.job}</span><span></span></button>`).join('');
+  $('sto-inbox').querySelectorAll('button').forEach(x=>x.onclick=()=>{S.selReq=x.dataset.r;renderSto()});
+  renderStoPanel(inbox);renderStoRest();
+}
+function renderStoPanel(inbox){
+  const p=$('sto-panel');
+  if(S.selReq!=='r0'){const r=inbox.find(x=>x.id===S.selReq);p.innerHTML=`<h3>${r.car}</h3><p class="muted">${r.job}</p><p class="small muted">Агенты уже записали клиента и подготовили наряд. Для демо полный путь показан на заявке Kia Rio от адаптера SUP${S.stage===0?': сначала запишитесь на вкладке «Водитель».':'.'}</p>${S.stage===0?'<button class="btn" id="goDr">Открыть «Водитель»</button>':''}`;if($('goDr'))$('goDr').onclick=()=>setTab('driver');return}
+  const best='B';
+  p.innerHTML=`<div class="row between"><h3>Kia Rio · катушка зажигания</h3><span class="pill ${S.stage>=3?'p-ok':'p-ai'}">${S.stage>=3?'ремонт выполнен':'ведёт агент'}</span></div>
+  <p class="small muted" style="margin:6px 0 10px">Подбор по VIN: катушка 27301-2B010 и аналоги. Игорь заказывает сам, если сумма в пределах политики сервиса (до ${rub(LIMIT_STO)}).</p>
+  <div class="tblwrap"><table><thead><tr><th>Дистрибьютор</th><th class="num">Цена</th><th>Наличие</th><th>Доставка</th></tr></thead><tbody>${DIST.map(d=>`<tr class="${S.ordered&&d.id===best?'best':''}"><td><b>${d.name}</b>${S.ordered&&d.id===best?'<br><span class="small" style="color:var(--ok)">заказано агентом</span>':''}</td><td class="num">${rub(OFFERS[d.id].p)}</td><td class="small">${OFFERS[d.id].s}</td><td class="small">${d.eta}</td></tr>`).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:12px">${S.stage===2?'<button class="btn" id="done">Ремонт выполнен, фото приложены</button>':S.stage<2?'<span class="small muted">Ждём запись и заказ детали...</span>':'<span class="pill p-ok">Наряд закрыт, счёт у клиента</span>'}</div>`;
+  if($('done'))$('done').onclick=repairDone;
+}
+function renderStoRest(){
+  $('sto-exc').innerHTML=S.stoExc.map(e=>`<div class="item"><b>${e.t}</b><span></span><span class="small muted">${e.d}</span><span></span>${e.st?`<span class="pill ${e.st==='yes'?'p-ok':'p-n'}">${e.st==='yes'?'Согласовано':'Отказано'}</span>`:`<span class="row"><button class="btn sm" data-e="${e.id}" data-v="yes">Согласовать</button><button class="btn sm ghost" data-e="${e.id}" data-v="no">Отказать</button></span>`}</div>`).join('');
+  $('sto-exc').querySelectorAll('button').forEach(x=>x.onclick=()=>{const e=S.stoExc.find(y=>y.id===x.dataset.e);e.st=x.dataset.v;log('tim',`Собственник ${e.st==='yes'?'согласовал':'отклонил'} скидку 10% для Skoda Octavia.`,'кабинет STO','human');renderAll()});
+  const s=S.levelSum;$('lvl-sum').textContent=rub(s);$('lvl-bar').style.width=Math.min(100,s/500000*100)+'%';
+  $('lvl-note').textContent=s<200000?`До уровня «Партнёр» осталось ${rub(200000-s)}`:`Уровень «Партнёр» подтверждён. До «Про» осталось ${rub(500000-s)}`;
+  $('sto-level').textContent=s<200000?'Уровень «Старт»':'Уровень «Партнёр»';
+}
+
+/* ---------- дистрибьютор ---------- */
+function renderBig4(){
+  $('dsel').innerHTML=DIST.map(d=>`<button aria-pressed="${d.id===S.dist}" data-d="${d.id}">${d.name}</button>`).join('');
+  $('dsel').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.dist=b.dataset.d;renderBig4()});
+  const d=DIST.find(x=>x.id===S.dist),m=S.monthly[d.id];
+  $('d-kpis').innerHTML=[['Сервисов сети покупают у вас',S.active[d.id]+' из 50','<span class="pill p-ok">пилот, 2 региона</span>'],['Закупки сети, октябрь',mln(m),'<span class="pill p-ok">+18% к сентябрю</span>'],['Средний чек сервиса',rub(m/S.active[d.id]),'<span class="small muted">в месяц</span>'],['Комиссия AUTONOM',rub(m*COMM),'<span class="small muted">5%, счёт готовит агент</span>']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+  const months=['Май','Июн','Июл','Авг','Сен','Окт','Ноя'];const vals=[.18,.34,.52,.71,1/1.18,1,1.14].map(f=>f*m);
+  const W=560,H=220,pl=40,pb=26,pt=18,max=Math.ceil(vals[6]/1e6)*1e6;const step=(W-pl-8)/7,bw=step*.6;
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Закупки по месяцам"><defs><pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--accent-soft)"/><rect width="3" height="6" fill="var(--accent)" opacity=".45"/></pattern></defs>`;
+  [0,.5,1].forEach(t=>{const y=H-pb-t*(H-pb-pt);g+=`<line x1="${pl}" x2="${W-4}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--muted)">${(t*max/1e6).toLocaleString('ru-RU',{maximumFractionDigits:1})}</text>`});
+  vals.forEach((v,i)=>{const h=v/max*(H-pb-pt),x=pl+i*step+(step-bw)/2,y=H-pb-h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" fill="${i===6?'url(#hp)':i===5?'var(--accent)':'var(--fg)'}" opacity="${i<5?.8:1}"/><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--muted)">${months[i]}</text>`;if(i>=5)g+=`<text x="${x+bw/2}" y="${y-6}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fg)">${(v/1e6).toLocaleString('ru-RU',{maximumFractionDigits:2})}</text>`});
+  $('d-chart').innerHTML=g+'</svg>';
+  $('d-invoice').innerHTML=`<span class="small" style="opacity:.75;text-transform:uppercase;letter-spacing:.08em">Счёт платформы за октябрь</span>
+  <div class="row between" style="border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px"><span>Закупки сервисов сети у вас</span><b>${rub(m)}</b></div>
+  <div class="row between" style="border-bottom:1px solid rgba(255,255,255,.12);padding-bottom:8px"><span>Комиссия AUTONOM</span><b>5%</b></div>
+  <span class="small" style="opacity:.75">К оплате до 10 ноября · акт и счёт уйдут в ЭДО</span>
+  <span style="font-family:var(--display);font-size:28px;color:var(--accent)">${rub(m*COMM)}</span>
+  <span class="small" style="opacity:.75">Договор купли-продажи - между сервисом и вами. AUTONOM запчасти не продаёт.</span>`;
+  $('d-feed').innerHTML=S.dfeed[d.id].slice(0,12).map(f=>`<div class="item ${f.fresh?'new':''}"><b>${f.svc}</b><b>${rub(f.sum)}</b><span class="small muted">${f.item}</span><span class="small muted">${f.time}</span></div>`).join('');
+  S.dfeed[d.id].forEach(f=>f.fresh=false);
+  $('d-fc').innerHTML=[['Аккумуляторы 60-75 Ач','+38%','p-acc'],['Шины зимние R15-R16','+52%','p-acc'],['Свечи и катушки, корейские марки','+11%','p-n'],['Фильтры и масла','+4%','p-n']].map(x=>`<tr><td>${x[0]}</td><td class="num"><span class="pill ${x[2]}">${x[1]}</span></td></tr>`).join('');
+  $('d-lost').innerHTML=[['Катушка 27301-2B010','412 запросов'],['Фильтр салона Vesta','288'],['Колодки Polo Sedan','231']].map(x=>`<tr><td>${x[0]}</td><td class="num"><span class="pill p-bad">${x[1]}</span></td></tr>`).join('');
+}
+
+/* ---------- control tower ---------- */
+function renderTower(){
+  const gmv=980e6+(S.ordered?PART:0);
+  $('t-kpis').innerHTML=[['Сервисы: договор / активные','5 420 / 3 860','<div class="bar t"><i style="width:27%"></i></div><span class="small muted">цель 20 000</span>'],['Оборот запчастей (GMV)',mln(gmv),'<span class="small muted">это не выручка AUTONOM</span>'],['Выручка AUTONOM, 5%',mln(gmv*COMM),'<span class="small muted">AI на операцию: 3,8 ₽</span>'],['Операций без человека',(S.tasks/(S.tasks+S.human)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%','<span class="small muted">качество данных VIN/SKU 97,1%</span>']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+  const fe=S.fleetEst.find(x=>x.id==='f2');
+  const ex=[...S.towerExc];
+  if(!fe.st) ex.unshift({id:'fx',t:'Fleet: смета 96 000 ₽ выше лимита парка',d:'Решает fleet-менеджер «Такси Плюс» в своём кабинете',link:true});
+  $('t-exc').innerHTML=ex.map(e=>`<div class="item"><b>${e.t}</b><span></span><span class="small muted">${e.d}</span><span></span>${e.link?`<button class="btn sm ghost" id="toFleet">Открыть Fleet</button>`:e.st?`<span class="pill ${e.st==='a'?'p-ok':'p-n'}">${e.st==='a'?e.a:e.b}</span>`:`<span class="row"><button class="btn sm" data-x="${e.id}" data-v="a">${e.a}</button><button class="btn sm ghost" data-x="${e.id}" data-v="b">${e.b}</button></span>`}</div>`).join('');
+  $('t-exc').querySelectorAll('button[data-x]').forEach(x=>x.onclick=()=>{const e=S.towerExc.find(y=>y.id===x.dataset.x);e.st=x.dataset.v;log(e.id==='x1'?'son':e.id==='x2'?'fraud':'lev',`Решение владельца: «${e.st==='a'?e.a:e.b}» · ${e.t}.`,'Control Tower','human');renderAll()});
+  if($('toFleet'))$('toFleet').onclick=()=>setTab('fleet');
+  const extra=S.feed.filter(f=>f.kind!=='human').length;
+  const A=[['Тимур · диспетчер',41820,98.9],['Игорь · закупщик',28610,97.2],['Фёдор · финансы',19400,99.1],['Бухгалтер 1С',17950,99.6],['Соня · качество',6230,92.4],['Олег · звонки',2310,88.0],['Реестр',S.ledgerN%100000,99.9],['Fleet-агент',3120,95.3]];
+  $('t-agents').innerHTML=A.map(a=>`<tr><td>${a[0]}</td><td class="num">${fmt(a[1])}</td><td class="num"><span class="pill ${a[2]>95?'p-ok':'p-warn'}">${a[2].toLocaleString('ru-RU')}%</span></td></tr>`).join('');
+  $('t-chain-n').textContent=fmt(S.ledgerN)+' записей';
+  $('t-chain').innerHTML=S.ledger.slice(0,4).map(b=>`<div class="block ${b.fresh?'new':''}"><code>${b.h}</code><span>${b.t}</span><span class="small muted">${b.sig} подп. · ${b.time}</span></div>`).join('');
+  S.ledger.forEach(b=>b.fresh=false);
+  const G=[['Договоры API с 4 дистрибьюторами',true,'4 из 4'],['500 сервисов закупают через сеть',false,'386'],['Повторные заказы выше 70%',true,'74%'],['Агенты закрывают от 60% задач без человека',true,(S.tasks/(S.tasks+S.human)*100).toFixed(0)+'%']];
+  $('t-gates').innerHTML=G.map(g=>`<div class="gate"><span class="chk ${g[1]?'y':'n'}">${g[1]?'✓':'…'}</span><span>${g[0]}</span><b>${g[2]}</b></div>`).join('');
+  $('gate-pill').textContent='Фаза MVP · условия: '+G.filter(g=>g[1]).length+' из 4';
+}
+
+/* ---------- fleet ---------- */
+function renderFleet(){
+  $('f-kpis').innerHTML=[['На линии','1 168',''],['В ремонте','41',''],['Нельзя выпускать','7','<span class="pill p-bad">просрочено ТО</span>'],['Стоимость км','4,12 ₽','<span class="pill p-ok">-0,38 ₽</span>']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+  $('f-plan').innerHTML=[['Пн',38,'6 сервисов','записаны','p-ok'],['Вт',41,'7 сервисов','записаны','p-ok'],['Ср',35,'5 сервисов','записаны','p-ok'],['Чт',44,'6 сервисов','2 без деталей','p-warn'],['Пт',39,'6 сервисов','записаны','p-ok']].map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[4]}">${r[3]}</span></td></tr>`).join('');
+  $('f-pred').innerHTML=[['№ 418 · АКБ разряжается','замена в ближайшие 7 дней · 87%'],['№ 902 · износ колодок по телематике','осталось ~1 800 км · 79%']].map(x=>`<div class="item"><b>${x[0]}</b><span class="pill p-ai">записать</span><span class="small muted">${x[1]}</span><span></span></div>`).join('');
+  $('f-est').innerHTML=S.fleetEst.map(e=>{let r;if(e.st==='auto')r='<span class="pill p-ok">в лимите, согласовано агентом</span>';else if(e.st==='ins')r='<span class="pill p-ch">ДТП, передано страховой</span>';else if(e.st==='yes')r='<span class="pill p-ok">согласовано fleet-менеджером</span>';else if(e.st==='no')r='<span class="pill p-n">отклонено, ищем второй сервис</span>';else r=`<span class="row"><button class="btn sm" data-f="${e.id}" data-v="yes">Согласовать</button><button class="btn sm ghost" data-f="${e.id}" data-v="no">Отклонить</button></span>`;
+    return `<div class="item"><b>${e.car}</b><b>${rub(e.sum)}</b><span class="small muted">${e.job}</span><span></span>${r}</div>`}).join('');
+  $('f-est').querySelectorAll('button').forEach(x=>x.onclick=()=>{const e=S.fleetEst.find(y=>y.id===x.dataset.f);e.st=x.dataset.v;log('fleet',e.st==='yes'?'Смета 96 000 ₽ согласована человеком. Машина № 077 записана в «Мотор Плюс» на ночь.':'Смета отклонена. Запрашиваю вторую оценку в другом сервисе сети.','кабинет Fleet','human');renderAll()});
+}
+
+/* ---------- partners ---------- */
+function renderPartners(){
+  $('psel').innerHTML=[['ins','Страховая'],['bank','Банк']].map(p=>`<button aria-pressed="${S.partner===p[0]}" data-p="${p[0]}">${p[1]}</button>`).join('');
+  $('psel').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.partner=b.dataset.p;renderPartners()});
+  if(S.partner==='ins'){
+    $('p-lead').textContent='Агент урегулирования принимает направления, оценивает повреждения по фото и согласует типовые сметы. Решение по крупным суммам и подозрениям - за экспертом страховой.';
+    $('p-kpis').innerHTML=[['Убытков в работе','1 284',''],['Смет согласовал агент','78%',''],['Подозрения на мошенничество','23','<span class="pill p-bad">проверка по реестру</span>'],['Средний срок ремонта','6,2 дня','']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+    $('p-list-h').textContent='Поток убытков';
+    $('p-list').innerHTML=S.claims.map(c=>{let r;if(c.st==='auto')r='<span class="pill p-ok">согласовано агентом</span>';else if(c.st==='fraud')r='<span class="pill p-bad">антифрод</span>';else if(c.st==='yes')r='<span class="pill p-ok">согласовано экспертом</span>';else if(c.st==='no')r='<span class="pill p-n">нужен осмотр</span>';else r=`<span class="row"><button class="btn sm" data-c="${c.id}" data-v="yes">Согласовать</button><button class="btn sm ghost" data-c="${c.id}" data-v="no">На осмотр</button></span>`;
+      return `<div class="item"><b>${c.car}</b><b>${rub(c.sum)}</b><span class="small muted">${c.n}</span><span></span>${r}</div>`}).join('');
+    $('p-list').querySelectorAll('button').forEach(x=>x.onclick=()=>{const c=S.claims.find(y=>y.id===x.dataset.c);c.st=x.dataset.v;log('ins',c.st==='yes'?'Эксперт согласовал смету 212 000 ₽, направление ушло в сервис сети.':'Эксперт назначил осмотр. Агент записал машину на завтра.','кабинет страховой','human');renderAll()});
+    $('p-side').innerHTML=`<h3>Проверка по реестру</h3><p class="small muted">История ремонтов, пробег и подлинность деталей видны только по согласию водителя.</p>
+    <div class="list" style="margin-top:10px">${['Kia Rio · А 214 КМ 777','Hyundai Creta · В 552 ОР 799'].map((c,i)=>`<div class="item"><b>${c}</b><span class="pill ${i?'p-bad':(S.consents.ins?'p-ok':'p-n')}">${i?'повтор повреждения':(S.consents.ins?'доступ открыт':'нет согласия')}</span><span class="small muted">${i?'запись от 14.06.2026 · то же крыло':(S.consents.ins?(S.stage===5?'14 записей · последняя сегодня, 4 подписи':'13 записей · обслуживание по регламенту'):'водитель не дал доступ')}</span><span></span></div>`).join('')}</div>
+    <div class="note" style="margin-top:12px">Скидка 7% на КАСКО для Kia Rio рассчитана по истории обслуживания. Оценка риска остаётся за страховщиком.</div>`;
+  }else{
+    $('p-lead').textContent='Кредитный агент готовит заявки по данным сети: рассрочка водителю на посту и кредит сервису на оборотные средства по истории закупок. Решение всегда принимает банк.';
+    $('p-kpis').innerHTML=[['Рассрочек на посту','8 420',''],['Кредиты сервисам','312',''],['Одобрение рассрочки','40 сек','<span class="small muted">в среднем</span>'],['Залогов в реестре','1 940','']].map(k=>`<div class="card kpi"><span class="small muted">${k[0]}</span><span class="v">${k[1]}</span>${k[2]}</div>`).join('');
+    $('p-list-h').textContent='Заявки из сети';
+    $('p-list').innerHTML=S.loans.map(l=>`<div class="item ${l.fresh?'new':''}"><b>${l.w}</b><b>${rub(l.sum)}</b><span class="small muted">${l.n||'одобрено банком'}</span><span class="pill p-ok">одобрено</span></div>`).join('');
+    S.loans.forEach(l=>l.fresh=false);
+    $('p-side').innerHTML=`<h3>Скоринг сервиса для кредита</h3><div class="tblwrap" style="margin-top:6px"><table><tbody>
+      <tr><td>Сервис</td><td class="num">АвтоДок Коньково</td></tr><tr><td>Закупки через сеть, 6 мес.</td><td class="num">2,1 млн ₽</td></tr><tr><td>Загрузка постов</td><td class="num">81%</td></tr><tr><td>Платёжная дисциплина</td><td class="num"><span class="pill p-ok">без просрочек</span></td></tr><tr><td>Рекомендованный лимит</td><td class="num"><b>600 000 ₽</b></td></tr>
+    </tbody></table></div><div class="note" style="margin-top:12px">Сеть получает агентское вознаграждение за рассрочки и кредиты. В базовый расчёт эти доходы не включены.</div>`;
+  }
+}
+
+/* ---------- лента агентов ---------- */
+function renderAgents(){
+  $('a-tasks').textContent=fmt(S.tasks);$('a-hum').textContent=fmt(S.human);
+  $('a-auto').textContent=(S.tasks/(S.tasks+S.human)*100).toLocaleString('ru-RU',{maximumFractionDigits:1})+'%';
+  $('feed').innerHTML=S.feed.slice(0,30).map(e=>{const a=AG[e.a];return `<div class="ev ${e.kind} ${e.fresh?'new':''}"><span class="av">${e.kind==='human'?'Ч':a[0]}</span><div><div class="who"><b>${e.kind==='human'?'Человек · '+a[1].split(' · ')[0]:a[1]}</b><span>${e.time}</span></div><div>${e.text}</div><div class="api">${e.kind==='human'?'решение человека':'→ '+e.api}</div></div></div>`}).join('');
+  S.feed.forEach(e=>e.fresh=false);
+}
+
+function renderAll(){renderTabs();renderFlow();renderDriver();renderSto();renderBig4();renderTower();renderFleet();renderPartners();renderAgents()}
+$('auto').onclick=autoRun;
+$('reset').onclick=()=>{init();setTab('driver');toast('Сценарий начат заново')};
+init();
+const h=(location.hash||'').slice(1);setTab(TABS.some(t=>t[0]===h)?h:'driver');
+</script>
+
+</body></html>

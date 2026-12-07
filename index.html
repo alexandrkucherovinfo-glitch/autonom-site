@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AUTONOM · автосервисная сеть, которой управляют AI-агенты</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f1f3d;--navy2:#18305c;--acc:#ff7a1a;--acc2:#ffb347;--bg:#f5f7fb;--card:#fff;--txt:#1b2433;--mut:#5b6577;--line:#e3e8f0;--ok:#1f9d6b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);background:var(--bg);line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.banner{background:#fff4e8;color:#8a4a10;font-size:13px;text-align:center;padding:6px 12px;border-bottom:1px solid #ffd9b3}
+header.nav{position:sticky;top:0;z-index:10;background:rgba(15,31,61,.96);backdrop-filter:blur(6px);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.logo{font-weight:800;letter-spacing:.08em;font-size:20px;text-decoration:none}
+.logo span{color:var(--acc)}
+.nav nav{display:flex;gap:22px;font-size:14px}
+.nav nav a{text-decoration:none;opacity:.85}
+.nav nav a:hover{opacity:1}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(255,122,26,.35)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.5)}
+.btn.sm{padding:8px 16px;font-size:14px}
+.hero{background:radial-gradient(1200px 500px at 80% -10%,#2a4b8a 0,transparent 60%),linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:80px 0 90px}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.tag{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 14px;font-size:13px;margin-bottom:18px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.1;margin:0 0 18px;font-weight:800}
+h1 em{font-style:normal;color:var(--acc2)}
+.lead{font-size:18px;opacity:.9;max-width:560px;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.feed{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px}
+.feed h4{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px;opacity:0;animation:in .5s forwards}
+.ev:first-of-type{border-top:0}
+.ev b{display:block;font-size:12px;color:var(--acc2);font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);margin-top:7px;flex:none}
+.ev.h .dot{background:var(--acc)}
+.ev:nth-of-type(2){animation-delay:.4s}.ev:nth-of-type(3){animation-delay:.8s}.ev:nth-of-type(4){animation-delay:1.2s}.ev:nth-of-type(5){animation-delay:1.6s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+section{padding:80px 0}
+.kicker{color:var(--acc);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+h2{font-size:clamp(26px,3.2vw,38px);line-height:1.15;margin:8px 0 14px}
+.sub{color:var(--mut);max-width:680px;margin:0 0 36px;font-size:17px}
+.grid{display:grid;gap:20px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:0;color:var(--mut)}
+.ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fff1e6;font-size:22px;margin-bottom:14px}
+.alt{background:#fff}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.step{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:20px 16px}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;margin-bottom:12px}
+.step h4{margin:0 0 6px;font-size:16px}
+.step p{margin:0;font-size:14px;color:var(--mut)}
+.cab{display:flex;flex-direction:column;gap:6px}
+.cab .who{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.demo{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-radius:22px;padding:44px;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center}
+.demo p{opacity:.88}
+.demo ul{margin:0;padding-left:18px;opacity:.9}
+.principles li{margin:6px 0}
+form{display:grid;gap:14px}
+label{font-size:14px;font-weight:600;display:grid;gap:6px}
+input,select,textarea{font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--txt)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc2);border-color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:var(--mut)}
+.chk input{margin-top:3px}
+.msg{display:none;background:#e9f8f1;border:1px solid #bfe9d6;color:#14724d;border-radius:10px;padding:12px 14px;font-weight:600}
+.msg.show{display:block}
+footer{background:var(--navy);color:rgba(255,255,255,.75);padding:32px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media (max-width:960px){
+ .hero .wrap,.demo{grid-template-columns:1fr}
+ .g3{grid-template-columns:1fr 1fr}
+ .steps{grid-template-columns:1fr 1fr}
+ .nav nav{display:none}
+}
+@media (max-width:600px){
+ section{padding:56px 0}
+ .hero{padding:56px 0 64px}
+ .g3,.g2,.steps,.row2{grid-template-columns:1fr}
+ .demo{padding:28px}
+}
+</style>
+</head>
+<body>
+<header class="nav">
+ <div class="wrap">
+  <a class="logo" href="#top">AUTO<span>NOM</span></a>
+  <nav aria-label="Разделы">
+   <a href="#problem">Проблема</a>
+   <a href="#how">Как работает</a>
+   <a href="#cabinets">Кабинеты</a>
+   <a href="#who">Для кого</a>
+   <a href="#demo">Демо</a>
+  </nav>
+  <a class="btn sm" href="#lead">Оставить заявку</a>
+ </div>
+</header>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero" aria-labelledby="h-hero">
+ <div class="wrap">
+  <div>
+   <span class="tag">AI-агенты для независимых автосервисов</span>
+   <h1 id="h-hero">Автосервис, который <em>работает сам</em></h1>
+   <p class="lead">AUTONOM объединяет сервисы, дистрибьюторов запчастей, водителей, автопарки, банки и страховые в одну сеть. Заявки, запись, закупку и документы ведут AI-агенты. Мастеру остаются ремонт и решения, которые агент не вправе принять сам.</p>
+   <div class="cta">
+    <a class="btn" href="demo.html">Посмотреть демо</a>
+    <a class="btn ghost" href="#lead">Обсудить пилот</a>
+   </div>
+  </div>
+  <div class="feed" aria-label="Пример ленты AI-агентов">
+   <h4>Лента AI-агентов · пример</h4>
+   <div class="ev"><span class="dot"></span><div><b>Агент диагностики</b>Адаптер в машине увидел ошибку раньше водителя и предложил запись.</div></div>
+   <div class="ev"><span class="dot"></span><div><b>Агент записи</b>Нашёл свободный пост в ближайшем сервисе сети, водитель подтвердил одним касанием.</div></div>
+   <div class="ev"><span class="dot"></span><div><b>Агент закупки</b>Сравнил предложения дистрибьюторов и заказал деталь к началу ремонта.</div></div>
+   <div class="ev h"><span class="dot"></span><div><b>Нужно решение человека</b>Смета выше лимита: мастер согласует в кабинете.</div></div>
+   <div class="ev"><span class="dot"></span><div><b>Агент документов</b>Закрыл наряд, оплату и запись в цифровой паспорт машины.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem" aria-labelledby="h-problem">
+ <div class="wrap">
+  <div class="kicker">Проблема</div>
+  <h2 id="h-problem">Мастер тратит день не на ремонт</h2>
+  <p class="sub">Независимый сервис живёт в мессенджерах, звонках и таблицах. Каждая заявка, деталь и документ проходят через людей, и часть клиентов теряется по дороге.</p>
+  <div class="grid g3">
+   <div class="card"><div class="ico" aria-hidden="true">📞</div><h3>Заявки разбросаны</h3><p>Сайты объявлений, звонки, автопарки и страховые приходят разными каналами. Ответить быстро и никого не потерять сложно.</p></div>
+   <div class="card"><div class="ico" aria-hidden="true">📦</div><h3>Закупка вручную</h3><p>Поиск детали у нескольких поставщиков, сравнение цены и срока, оформление заказа. Пост простаивает, пока деталь в пути.</p></div>
+   <div class="card"><div class="ico" aria-hidden="true">🧾</div><h3>Документы и согласования</h3><p>Сметы, наряды, оплаты, отчёты для автопарков и страховых. Рутина съедает время, а история машины теряется.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="alt" aria-labelledby="h-how">
+ <div class="wrap">
+  <div class="kicker">Как работает</div>
+  <h2 id="h-how">Сквозной сценарий: от сигнала машины до записи в паспорт</h2>
+  <p class="sub">Каждое событие проходит путь «событие, решение, действие, журнал». Агенты делают рутину, человек подключается только там, где нужно его решение.</p>
+  <div class="steps">
+   <div class="step"><h4>Сигнал</h4><p>Адаптер в машине или заявка из любого канала попадает в сеть.</p></div>
+   <div class="step"><h4>Запись</h4><p>Агент объясняет водителю проблему, считает предварительную цену и находит свободный пост.</p></div>
+   <div class="step"><h4>Деталь</h4><p>Агент закупки выбирает предложение дистрибьютора по цене и сроку и заказывает к ремонту.</p></div>
+   <div class="step"><h4>Ремонт</h4><p>Мастер делает работу и прикладывает фото. Сметы выше лимита он согласует сам.</p></div>
+   <div class="step"><h4>Оплата и паспорт</h4><p>Оплата, документы и запись в цифровой паспорт машины закрываются автоматически.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:28px">
+   <div class="card"><h3>Лимиты и исключения</h3><p>Для каждого участника задаются лимиты. Всё, что выше, уходит в очередь исключений к человеку.</p></div>
+   <div class="card"><h3>Согласия водителя</h3><p>Данные машины получают только те, кому водитель открыл доступ. Отозвать доступ можно в одно касание.</p></div>
+   <div class="card"><h3>Прозрачный журнал</h3><p>Действия агентов фиксируются в реестре. Персональные данные хранятся отдельно, по требованиям закона.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- CABINETS -->
+<section id="cabinets" aria-labelledby="h-cab">
+ <div class="wrap">
+  <div class="kicker">Кабинеты</div>
+  <h2 id="h-cab">Шесть кабинетов, одна сеть</h2>
+  <p class="sub">Каждый участник видит свою часть процесса и только свои данные.</p>
+  <div class="grid g3">
+   <div class="card cab"><span class="who">Сервис</span><h3>Сервис работает сам</h3><p>Входящие заявки из всех каналов, запись, закупка и документы. На экране только решения, которые нужны от мастера.</p></div>
+   <div class="card cab"><span class="who">Дистрибьютор</span><h3>Кабинет дистрибьютора</h3><p>Свои продажи в сети, заказы сервисов в реальном времени, AI-прогноз спроса и потерянные продажи. Данные других поставщиков скрыты.</p></div>
+   <div class="card cab"><span class="who">Владелец сети</span><h3>Control Tower</h3><p>Пульс сети на одном экране: очередь исключений, работа AI-агентов, реестр событий и условия перехода между фазами.</p></div>
+   <div class="card cab"><span class="who">Водитель</span><h3>Машина сама зовёт в сервис</h3><p>Предупреждение об ошибке, понятное объяснение, запись, оплата и цифровой паспорт машины. Управление согласиями на данные.</p></div>
+   <div class="card cab"><span class="who">Автопарк</span><h3>Fleet без простоев</h3><p>Fleet-агент составляет план ТО, записывает машины в свободные окна сервисов и показывает предиктивные предупреждения.</p></div>
+   <div class="card cab"><span class="who">Партнёры</span><h3>Банк и страховая</h3><p>Урегулирование страховых направлений, проверка по реестру, рассрочка для водителя и скоринг сервиса по данным сети.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- WHO -->
+<section id="who" class="alt" aria-labelledby="h-who">
+ <div class="wrap">
+  <div class="kicker">Для кого</div>
+  <h2 id="h-who">Кому AUTONOM полезен</h2>
+  <div class="grid g2">
+   <div class="card"><h3>Независимые автосервисы</h3><p>Меньше рутины у мастера и администратора, больше времени на ремонт. Заявки и закупка идут через сеть.</p></div>
+   <div class="card"><h3>Дистрибьюторы запчастей</h3><p>Прямой поток заказов от сервисов сети и прогноз спроса, чтобы держать на складе нужное.</p></div>
+   <div class="card"><h3>Автопарки и такси</h3><p>Плановое ТО в удобные окна, меньше незапланированных простоев, согласование только выше лимита.</p></div>
+   <div class="card"><h3>Банки, страховые и водители</h3><p>Понятная история машины, проверка ремонта по реестру, финансовые продукты в момент обслуживания.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" aria-labelledby="h-demo">
+ <div class="wrap">
+  <div class="demo">
+   <div>
+    <div class="kicker" style="color:var(--acc2)">Посмотреть демо</div>
+    <h2 id="h-demo">Пройдите сквозной сценарий сами</h2>
+    <p>Интерактивный прототип: шесть кабинетов, сквозной сценарий ремонта и лента AI-агентов. Можно нажимать вручную или запустить сценарий автоматически.</p>
+    <div class="cta" style="margin-top:18px"><a class="btn" href="demo.html">Открыть демо</a></div>
+   </div>
+   <ul class="principles">
+    <li>Работает в браузере, без установки</li>
+    <li>Все сервисы, водители и цены в демо тестовые</li>
+    <li>Названия дистрибьюторов скрыты</li>
+    <li>Прототип для обсуждения, не готовый продукт</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- LEAD FORM -->
+<section id="lead" class="alt" aria-labelledby="h-lead">
+ <div class="wrap" style="max-width:760px">
+  <div class="kicker">Заявка</div>
+  <h2 id="h-lead">Обсудить пилот AUTONOM</h2>
+  <p class="sub">Оставьте контакты, и мы обсудим, как AUTONOM может работать в вашем сервисе или компании.</p>
+  <form id="leadForm" action="https://formsubmit.co/alexandr.kucherov.info@gmail.com" method="POST">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_next" value="https://alexandrkucherovinfo-glitch.github.io/autonom-site/thanks.html">
+  <input type="hidden" name="_subject" value="Заявка с сайта AUTONOM">
+  <input type="text" name="_honey" style="display:none">
+   <div class="row2">
+    <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться"></label>
+    <label>Компания<input name="company" autocomplete="organization" placeholder="Название"></label>
+   </div>
+   <div class="row2">
+    <label>Телефон или e-mail<input name="contact" required placeholder="Для связи"></label>
+    <label>Кто вы
+     <select name="role">
+      <option>Автосервис</option>
+      <option>Дистрибьютор запчастей</option>
+      <option>Автопарк или такси</option>
+      <option>Банк или страховая</option>
+      <option>Другое</option>
+     </select>
+    </label>
+   </div>
+   <label>Комментарий<textarea name="comment" rows="4" placeholder="Что хотите обсудить"></textarea></label>
+   <label class="chk"><input type="checkbox" name="agree" required> Согласен на обработку контактных данных для ответа на заявку</label>
+   <button class="btn" type="submit">Отправить заявку</button>
+   <div class="msg" id="formMsg" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div><strong style="color:#fff">AUTONOM</strong> · сеть автосервисов под управлением AI-агентов</div>
+  <div>Не является публичной офертой.</div>
+ </div>
+</footer>
+
+</body>
+</html>
