@@ -221,11 +221,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="kicker">Заявка</div>
   <h2 id="h-lead">Обсудить пилот AUTONOM</h2>
   <p class="sub">Оставьте контакты, и мы обсудим, как AUTONOM может работать в вашем сервисе или компании.</p>
-  <form id="leadForm" action="https://formsubmit.co/alexandr.kucherov.info@gmail.com" method="POST">
-  <input type="hidden" name="_captcha" value="false">
+  <form id="leadForm" action="https://sashai.duckdns.org/webhook/site-leads" method="POST">
   <input type="hidden" name="_next" value="https://alexandrkucherovinfo-glitch.github.io/autonom-site/thanks.html">
-  <input type="hidden" name="_subject" value="Заявка с сайта AUTONOM">
-  <input type="text" name="_honey" style="display:none">
+  <input type="hidden" name="_site" value="autonom-site">
+  <input type="text" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
    <div class="row2">
     <label>Имя<input name="name" required autocomplete="name" placeholder="Как к вам обращаться"></label>
     <label>Компания<input name="company" autocomplete="organization" placeholder="Название"></label>
